@@ -200,16 +200,20 @@
       const img = media && media.querySelector("img");
       if (vid && media) {
         const poster = vid.getAttribute("poster");
-        if (sceneBg && poster) {
-          sceneBg.style.backgroundImage = `url("${poster}")`;
-        }
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (reduce) {
+          if (sceneBg && poster) {
+            sceneBg.style.backgroundImage = `url("${poster}")`;
+          }
           media.setAttribute("hidden", "");
           vid.pause();
           vid.currentTime = 0;
         } else {
-          media.removeAttribute("hidden");
+          vid.removeAttribute("poster");
+          media.setAttribute("hidden", "");
+          vid.addEventListener("playing", () => {
+            media.removeAttribute("hidden");
+          }, { once: true });
           vid.currentTime = 0;
           vid.play().catch(() => {
             media.setAttribute("hidden", "");
